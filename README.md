@@ -1,4 +1,3 @@
-[README.md](https://github.com/user-attachments/files/36542124/README.md)
 # BTCUSDT Risk Lab
 
 比特幣永續合約強平價格與保證金壓力測試系統（課堂模擬）。
