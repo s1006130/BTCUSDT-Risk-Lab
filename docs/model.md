@@ -33,7 +33,7 @@ flowchart LR
 - [UTA 強平流程，2026-10-15](https://www.bybit.com/en/help-center/article/UTA-Trading-Rules-Liquidation-Process)。僅採 USDT 逐倉。觸發依標記價，費用可能造成差異。官方多單例 40,000 × 1、50 倍、追加 3,000、MMR 0.5%、taker 0.055% 得 36,380.25。
 - [保證金調整，2026-06-18](https://www.bybit.com/en/help-center/article/Understanding-the-Adjustment-and-Impact-of-the-New-Margin-Calculation)。2025-09-02 起逐步套用，逐倉 IM 用開倉價，MM 及持倉級距依標記價，另需考慮掛單。
 - [維持保證金，2026-04-16](https://www.bybit.com/en/help-center/article/Maintenance-Margin-USDT-Contract)。上界含等號，D 累加前級上限乘 MMR 差。文件範例表不可當現行參數。
-- [V5 risk-limit](https://bybit-exchange.github.io/docs/v5/market/risk-limit)。逐幣用 id、riskLimitValue、maintenanceMargin、initialMargin、maxLeverage、mmDeduction。只在 isLowestRisk=1 時按累加公式將空扣減解作 0。當前與未來 LP 跨級距的實盤處理未完整驗證，拒算。
+- [V5 risk-limit](https://bybit-exchange.github.io/docs/v5/market/risk-limit)。逐幣用 id、riskLimitValue、maintenanceMargin、initialMargin、maxLeverage、mmDeduction。只在 isLowestRisk=1 或相鄰 MMR 相同且前級扣減為零時按累加公式將空扣減解作 0。當前與未來 LP 跨級距的實盤處理未完整驗證，拒算。
 - [合約](https://bybit-exchange.github.io/docs/v5/market/instrument)、[行情](https://bybit-exchange.github.io/docs/v5/market/tickers)、[標記 K 線](https://bybit-exchange.github.io/docs/v5/market/mark-kline)、[成交 K 線](https://bybit-exchange.github.io/docs/v5/market/kline)、[限流](https://bybit-exchange.github.io/docs/v5/rate-limit)。
 
 令 s 為多單 −1，空單 +1。C=qE，A=1+sf，B=q(1+sr)。LP=[C+s(C/L+M/A+D)]/B，距離=s(LP−P)/P，PnL=−sq(P−E)。所需總額=A[s(TB−C)−C/L−D]。目標允許等號，壓力價排除等號。追加量以 0.01 USDT 作估算步長，與入金規格無關。正算復核本步及前一步。未納入資金費、滑價、已結算盈虧或帳戶變化，請自行對照交易所。
