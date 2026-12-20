@@ -136,7 +136,9 @@ def tier_at(value, tiers, scale=D(1)) -> RiskTier:
     cap = mmr = deduction = D(0)
     for t in tiers:
         if not (
-            t.cap > cap
+            all(bounded(n) for n in (t.cap, t.mmr, t.imr, t.max_leverage))
+            and bounded(t.deduction, True)
+            and t.cap > cap
             and 0 < t.mmr < 1
             and mmr <= t.mmr <= t.imr <= 1
             and t.max_leverage > 0
@@ -159,7 +161,11 @@ def _validate(p, t, r, f, now):
         or not bounded(t.mark)
     ):
         raise ValueError("ERR_MARKET_STALE")
-    if not r or not r.version or not (r.retrieved_at - 5 <= now <= r.expires_at):
+    if (
+        not r
+        or not r.version
+        or not (r.retrieved_at - 5 <= now <= min(r.expires_at, r.retrieved_at + 900))
+    ):
         raise ValueError("ERR_RULE_STALE")
     i = r.spec
     if i.symbol != p.symbol or t.symbol != p.symbol:
@@ -171,6 +177,9 @@ def _validate(p, t, r, f, now):
             i.qty_step,
             i.leverage_step,
             i.min_price,
+            i.max_price,
+            i.min_notional,
+            i.max_leverage,
             i.min_qty,
             i.min_leverage,
         )

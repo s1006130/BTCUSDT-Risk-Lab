@@ -21,7 +21,13 @@ from ui.common import (
 
 def chart(s, kind, period, t, show_mark, lp=None):
     path = "mark-price-kline" if kind == "標記價" else "kline"
-    k = shared().read(path, s, INTERVALS[period])
+    key = (path, s, period)
+    if S.get("paused") and S.get("_kkey") == key:
+        k = S._kline
+    else:
+        k = shared().read(path, s, INTERVALS[period])
+        S._kkey = key
+        S._kline = k
     if not k.valid(time.time()):
         st.warning("歷史 K 線暫不可用　" + k.error)
         return
@@ -56,7 +62,9 @@ def chart(s, kind, period, t, show_mark, lp=None):
         )
     fig.update_layout(
         height=340,
-        margin=dict(l=0, r=8, b=10, t=20),
+        margin=dict(l=0, r=70, b=46, t=18),
+        yaxis_automargin=True,
+        xaxis_automargin=True,
         xaxis_rangeslider_visible=False,
         yaxis_side="right",
         dragmode=False,
@@ -92,7 +100,6 @@ def render(repo=None):
         required=True,
     )
     period = d.segmented_control("週期", list(INTERVALS), default="15m", required=True)
-    show = st.checkbox("顯示最新標記線", value=True)
 
     @st.fragment(run_every=interval())
     def screen():
@@ -104,14 +111,22 @@ def render(repo=None):
         t = ticks.ticker(s, time.time())
         if t:
             with st.container(border=True, key="board"):
-                cols = st.columns([1.4, 1, 1, 1])
-                cols[0].metric(s + " · 標記價", fmt(t.mark), pct(t.change) + " 24h")
-                cols[1].metric("最新成交價", fmt(t.last))
-                cols[2].metric("指數價", fmt(t.index))
-                cols[3].metric("資金費率", pct(t.funding, 5))
-                st.caption(
-                    f"價格單位 USDT / {cat.data[s].base}　下次資金費 {when(t.next_at, True)}"
-                )
+                color = "rise" if t.change >= 0 else "fall"
+                arrow = "▲" if t.change >= 0 else "▼"
+                st.html(f"""<div class="quotes">
+                    <div>{s} · 標記價<strong>{fmt(t.mark)}</strong><span class="change {color}">{arrow} {pct(t.change)}　24h</span></div>
+                    <div>最新成交價<strong>{fmt(t.last)}</strong></div>
+                    <div>指數價<strong>{fmt(t.index)}</strong></div>
+                    <div>資金費率<strong>{pct(t.funding, 5)}</strong>下次 {when(t.next_at, True)}</div></div>""")
+                with st.container(
+                    horizontal=True,
+                    horizontal_alignment="distribute",
+                    vertical_alignment="center",
+                ):
+                    st.caption(
+                        f"{s}　{kind} · {period}　價格單位 USDT / {cat.data[s].base}"
+                    )
+                    show = st.checkbox("顯示最新標記線", value=True)
                 chart(s, kind, period, t if ticks.valid(time.time()) else None, show)
         else:
             st.warning("此商品缺少完整行情")
@@ -152,7 +167,7 @@ def render(repo=None):
             width="stretch",
             on_select="rerun",
             selection_mode="single-row",
-            key=f"markets_{scope}_{s}",
+            key=f"markets_{scope}_{s}_{hash(tuple(row['交易對'] for row in rows))}",
         )
         if ev.selection.rows and ev.selection.rows[0] < len(rows):
             choice = rows[ev.selection.rows[0]]["交易對"]

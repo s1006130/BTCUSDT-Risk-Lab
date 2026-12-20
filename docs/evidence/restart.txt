@@ -1,0 +1,10 @@
+Sun Dec 20 11:29:22 UTC 2026
+10 open test rows seen: 10
+identity check passed; no duplicates
+waiting for server to shut down.... done
+server stopped
+waiting for server to start.... done
+server started
+10 open test rows seen: 10
+identity check passed; no duplicates
+Sun Dec 20 11:29:26 UTC 2026

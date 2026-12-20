@@ -38,7 +38,7 @@ def pct(r, places=2):
 
 
 def interval():
-    return None if S.get("paused") else S.get("interval", 10)
+    return S.get("interval", 10) if not S.get("paused") else 5
 
 
 def catalog():
@@ -54,7 +54,12 @@ def symbols(c):
 
 
 def quote_batch():
-    b = shared().read("tickers", force=S.pop("refresh", False))
+    force = S.pop("refresh", False)
+    if S.get("paused") and not force and "_frozen" in S:
+        b = S._frozen
+    else:
+        b = shared().read("tickers", force=force)
+        S._frozen = b
     if not b.valid(time.time()):
         st.error(
             "停止更新 · "
@@ -62,7 +67,13 @@ def quote_batch():
             + "。舊資料僅供參考，風險判定與反推暫停。"
         )
     else:
-        st.badge("快照有效", icon=":material/check_circle:", color="green")
+        if S.get("paused"):
+            st.caption("⏸ 暫停自動更新 · 舊快照將於 30 秒後失效")
+        else:
+            st.html(
+                f'<div class="feed"><b>●　快照有效</b> Bybit 主網　交易所 {when(b.exchange_time, True)}　最近成功 {when(b.retrieved_at)}　資料年齡 {max(0, time.time() - b.exchange_time):.1f} 秒 · {zone()}</div>'
+            )
+            return b
     if b.exchange_time:
         st.caption(
             f"Bybit 主網　交易所 {when(b.exchange_time, True)}　最近成功 {when(b.retrieved_at)}　資料年齡 {max(0, time.time() - b.exchange_time):.1f} 秒 · {zone()}"
@@ -75,12 +86,18 @@ def header():
     .block-container{max-width:1320px;padding:2.5rem 3vw 3rem}
     body,p,table{font-variant-numeric:tabular-nums}
     .brand{display:flex;align-items:center;gap:12px;font-size:1.32rem;font-weight:760;letter-spacing:-.04em}
+    .brand:before{content:"";display:block;width:2rem;height:2rem;border-radius:8px;background:linear-gradient(115deg,#073347 0 38%,#57dbbe 38% 49%,#073347 49% 56%,#57dbbe 56% 66%,#073347 66% 100%)}
+    .feed{color:#506a79;font-size:.86rem;line-height:1.7}
+    .feed b{color:#007768;margin-right:1rem}
+    .quotes{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:16px;color:#536979;font-size:.85rem;}
+    .quotes strong{display:block;color:#102b3d;font-size:clamp(1.2rem,2.1vw,1.85rem);font-variant-numeric:tabular-nums;font-weight:600;line-height:1.45;overflow-wrap:anywhere}
+    .quotes .rise{color:#007669}.quotes .fall{color:#b33a43}
+    .quotes .change{font-size:.85rem;font-weight:600}
     .brand small{color:#087568;font-size:.7rem;letter-spacing:.04em;background:#d9f3ea;border-radius:5px;padding:3px 6px}
     .st-key-board,.st-key-ticket,.st-key-summary{background:white}
-    @media(max-width:600px){.block-container{padding:3.6rem 1rem 2rem}.brand{font-size:1.1rem}}
+    @media(max-width:720px){.quotes{grid-template-columns:1fr 1fr;gap:10px}.feed{font-size:.78rem}.block-container{padding:3.6rem 1rem 2rem}.brand{font-size:1.1rem}}
     </style>
-    <div class="brand"><svg width="36" height="36" viewBox="0 0 36 36">
-    <rect width="36" height="36" rx="10" fill="#0c3042"/><path d="M5 21H11L15 10L21 27L25 15L28 21H31" stroke="#54e4c4" fill="none" stroke-width="2.6" stroke-linejoin="round"/></svg>
+    <div class="brand">
     Crypto Risk Lab <small>2.0</small></div>""")
 
 
@@ -89,4 +106,8 @@ def controls():
         st.toggle("暫停更新", key="paused")
         if st.button("立即更新", icon=":material/refresh:"):
             S.refresh = True
-        st.caption(f"每 {S.get('interval', 10)} 秒更新　·　Bybit 主網　·　USDT 永續")
+        st.caption(
+            "行情已暫停"
+            if S.get("paused")
+            else f"每 {S.get('interval', 10)} 秒更新　·　USDT 永續"
+        )

@@ -114,3 +114,56 @@ def test_deduction():
     assert tiers([row, next_row], SYMBOL)[1].deduction == 0
     with pytest.raises(ValueError):
         tiers([row, next_row | dict(maintenanceMargin="0.015")], SYMBOL)
+
+
+def test_kline_time_order_and_validation():
+    row = [str(NOW * 1000), "2", "3", "1", "2.5"]
+    past = [str((NOW - 60) * 1000), *row[1:]]
+
+    def k(items, symbol=SYMBOL):
+        return response(result=dict(category="linear", symbol=symbol, list=items))
+
+    m, _, _ = feed(k([row, past]), k([row], "ETHUSDT"), k([row, row]))
+    assert list(m.read("kline", SYMBOL, "1").data) == [NOW - 60, NOW]
+    assert m.read("kline", SYMBOL, "5").error
+    assert m.read("mark-price-kline", SYMBOL, "15").error
+    with pytest.raises(ValueError):
+        m.read("kline", "https://invalid", "1")
+
+
+def test_pages_and_invalid_contracts():
+    first = response(result=dict(category="linear", list=[], nextPageCursor="more"))
+    data = dict(
+        symbol=SYMBOL,
+        baseCoin="BTC",
+        quoteCoin="USDT",
+        settleCoin="USDT",
+        status="Trading",
+        contractType="LinearPerpetual",
+        priceFilter=dict(minPrice="0.1", maxPrice="100000", tickSize="0.1"),
+        lotSizeFilter=dict(qtyStep="0.1", minOrderQty="1", minNotionalValue="1"),
+        leverageFilter=dict(minLeverage="1", maxLeverage="50", leverageStep="0.01"),
+    )
+    m, h, _ = feed(
+        first,
+        response(
+            [
+                data,
+                data | {"status": "Closed", "symbol": "ETHUSDT"},
+                data | {"contractType": "LinearFutures", "symbol": "SOLUSDT"},
+            ]
+        ),
+    )
+    batch = m.read("instruments-info")
+    assert list(batch.data) == [SYMBOL] and h[1].url.params["cursor"] == "more"
+    assert not batch.valid(NOW + 901)
+    with pytest.raises(ValueError):
+        m.read("positions")
+
+
+def test_first_failure_then_recovery():
+    m, h, clock = feed(response(retCode=10006), response(time=(NOW + 75) * 1000))
+    assert not m.read("tickers").data
+    assert not m.read("tickers").data and len(h) == 1
+    clock[0] += 75
+    assert m.read("tickers").valid(clock[0])

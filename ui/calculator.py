@@ -6,6 +6,7 @@ import streamlit as st
 
 from src.domain import MESSAGES, FeeInput, Position, amount, calculate, required_margin
 from src.market import MarketError
+from src.persistence import StorageError
 from src.records import Record
 from ui.common import (
     S,
@@ -38,7 +39,7 @@ def stamp(text):
 
 
 def field(n):
-    return format(n, "f") if n is not None else ""
+    return fmt(n).replace(",", "") if n is not None else ""
 
 
 def form(spec, key="draft", old=None):
@@ -110,7 +111,7 @@ def form(spec, key="draft", old=None):
             return None
     if not fee.strip():
         raise ValueError("ERR_FEE_UNKNOWN")
-    if hint and not hint.isascii() or hint and not hint.isdecimal():
+    if hint and (not hint.isascii() or not hint.isdecimal()):
         raise ValueError("ERR_INPUT")
     pos = Position(
         spec.symbol,
@@ -170,6 +171,15 @@ def evaluate(rec, repo=None, row=None):
 
     @st.fragment(run_every=interval())
     def results():
+        try:
+            if row and repo.get(row["id"])["version"] != row["version"]:
+                st.warning("持倉已有更新，請重新載入。")
+                return
+            show_result()
+        except StorageError as exc:
+            st.error(MESSAGES.get(str(exc), str(exc)))
+
+    def show_result():
         b = quote_batch()
         try:
             rules = shared().rules(shared().read("instruments-info"), s)

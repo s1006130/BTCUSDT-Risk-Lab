@@ -104,7 +104,7 @@ class Repository:
                 self._dsn, connect_timeout=5, row_factory=dict_row
             ) as db:
                 db.execute("SET LOCAL statement_timeout='7s'")
-                role = db.execute("""SELECT NOT rolsuper AND NOT rolbypassrls AND NOT rolcreaterole
+                role = db.execute("""SELECT NOT rolsuper AND NOT rolbypassrls AND NOT rolcreaterole AND NOT rolcreatedb
                     AND pg_has_role(current_user,'risk_lab_app','member')
                     AND (SELECT count(*)=5 FROM pg_class WHERE relnamespace='lab'::regnamespace
                     AND relname IN ('users','positions','position_events','margin_plans','watchlists')

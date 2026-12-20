@@ -17,18 +17,23 @@ pages = {
     "行情總覽": dashboard.render,
     "強平試算": calculator.render,
     "我的持倉": positions.render,
-    "設定與說明": settings.render,
+    "設定": settings.render,
 }
-page = st.segmented_control(
-    "功能",
-    list(pages),
-    default="行情總覽",
-    required=True,
-    label_visibility="collapsed",
-    key="page",
-)
-if page != "設定與說明":
-    controls()
+with st.container(
+    horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"
+):
+    page = st.segmented_control(
+        "功能",
+        list(pages),
+        default="行情總覽",
+        required=True,
+        label_visibility="collapsed",
+        key="page",
+        width="content",
+    )
+    if page != "設定":
+        with st.container(width="content"):
+            controls()
 if "notice" in S:
     st.success(S.pop("notice"))
 try:

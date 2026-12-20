@@ -1,5 +1,5 @@
 https://api.bybit.com/v5/market/ category=linear · timestamps UTC
-instruments-info 2026-12-20T11:20:11.185000+00:00 842 
+instruments-info 2026-12-20T11:20:11.185000+00:00 842
 risk-limit BTCUSDT 2026-12-20T11:20:11.871333+00:00 tick/qtyStep/tier/cap/mmr/imr/deduction/maxLev 0.10 0.001 1 300000 0.0033 0.0066 0 150.00 e11469a242d4
 risk-limit ETHUSDT 2026-12-20T11:20:12.125902+00:00 tick/qtyStep/tier/cap/mmr/imr/deduction/maxLev 0.01 0.01 11 300000 0.0033 0.0066 0 150.00 b48c2bdf7ee6
 risk-limit SOLUSDT 2026-12-20T11:20:12.399494+00:00 tick/qtyStep/tier/cap/mmr/imr/deduction/maxLev 0.010 0.1 281 50000 0.005 0.01 0 100.00 dc5b79bed18c
@@ -10,7 +10,7 @@ risk-limit ADAUSDT 2026-12-20T11:20:13.576813+00:00 tick/qtyStep/tier/cap/mmr/im
 risk-limit AVAXUSDT 2026-12-20T11:20:13.848899+00:00 tick/qtyStep/tier/cap/mmr/imr/deduction/maxLev 0.001 0.1 446 10000 0.0067 0.0133 0 75.00 097d243fab37
 risk-limit LINKUSDT 2026-12-20T11:20:14.174703+00:00 tick/qtyStep/tier/cap/mmr/imr/deduction/maxLev 0.001 0.1 101 10000 0.0067 0.0133 0 75.00 28f9de242b58
 risk-limit DOTUSDT 2026-12-20T11:20:14.421476+00:00 tick/qtyStep/tier/cap/mmr/imr/deduction/maxLev 0.0001 0.1 131 10000 0.01 0.0133 0 75.00 0eb1d398c01c
-tickers 2026-12-20T11:20:14.808000+00:00 retrieved 2026-12-20T11:20:15.611738+00:00 
+tickers 2026-12-20T11:20:14.808000+00:00 retrieved 2026-12-20T11:20:15.611738+00:00
 BTCUSDT mark/last/index/24hRatio/fundingRatio 46414.15 46413.70 46437.47 -0.015657 0.00005867
 ETHUSDT mark/last/index/24hRatio/fundingRatio 1547.99 1547.98 1548.72 -0.012188 0.00005207
 SOLUSDT mark/last/index/24hRatio/fundingRatio 59.880 59.880 59.897 -0.001833 0.0001
@@ -21,7 +21,7 @@ ADAUSDT mark/last/index/24hRatio/fundingRatio 0.1323 0.1323 0.1323 -0.022172 0.0
 AVAXUSDT mark/last/index/24hRatio/fundingRatio 6.032 6.032 6.035 -0.023316 0.00007166
 LINKUSDT mark/last/index/24hRatio/fundingRatio 7.920 7.920 7.924 -0.010123 0.0001
 DOTUSDT mark/last/index/24hRatio/fundingRatio 0.5947 0.5947 0.5953 0.000336 0.0001
-tickers 2026-12-20T11:20:25.769000+00:00 retrieved 2026-12-20T11:20:26.107712+00:00 
+tickers 2026-12-20T11:20:25.769000+00:00 retrieved 2026-12-20T11:20:26.107712+00:00
 BTCUSDT mark/last/index/24hRatio/fundingRatio 46416.00 46416.00 46438.41 -0.015525 0.00005867
 ETHUSDT mark/last/index/24hRatio/fundingRatio 1548.00 1547.89 1548.70 -0.012245 0.00005207
 SOLUSDT mark/last/index/24hRatio/fundingRatio 59.900 59.900 59.910 -0.0015 0.0001
@@ -32,7 +32,7 @@ ADAUSDT mark/last/index/24hRatio/fundingRatio 0.1323 0.1323 0.1323 -0.022172 0.0
 AVAXUSDT mark/last/index/24hRatio/fundingRatio 6.033 6.033 6.035 -0.022837 0.00007166
 LINKUSDT mark/last/index/24hRatio/fundingRatio 7.920 7.920 7.923 -0.010123 0.0001
 DOTUSDT mark/last/index/24hRatio/fundingRatio 0.5947 0.5947 0.5953 0.000336 0.0001
-tickers 2026-12-20T11:20:36.225000+00:00 retrieved 2026-12-20T11:20:36.996566+00:00 
+tickers 2026-12-20T11:20:36.225000+00:00 retrieved 2026-12-20T11:20:36.996566+00:00
 BTCUSDT mark/last/index/24hRatio/fundingRatio 46400.33 46400.00 46423.95 -0.015864 0.00005867
 ETHUSDT mark/last/index/24hRatio/fundingRatio 1547.43 1547.12 1548.17 -0.012737 0.00005207
 SOLUSDT mark/last/index/24hRatio/fundingRatio 59.870 59.860 59.888 -0.002167 0.0001
@@ -43,5 +43,5 @@ ADAUSDT mark/last/index/24hRatio/fundingRatio 0.1323 0.1323 0.1323 -0.022895 0.0
 AVAXUSDT mark/last/index/24hRatio/fundingRatio 6.032 6.031 6.036 -0.023161 0.00007166
 LINKUSDT mark/last/index/24hRatio/fundingRatio 7.918 7.916 7.923 -0.010623 0.0001
 DOTUSDT mark/last/index/24hRatio/fundingRatio 0.5947 0.5946 0.5953 0.000168 0.0001
-mark-price-kline BTCUSDT 15m 2026-12-20T11:20:37.134000+00:00 120 
-kline BTCUSDT 15m 2026-12-20T11:20:37.417000+00:00 120 
+mark-price-kline BTCUSDT 15m 2026-12-20T11:20:37.134000+00:00 120
+kline BTCUSDT 15m 2026-12-20T11:20:37.417000+00:00 120

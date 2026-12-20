@@ -156,3 +156,32 @@ def test_tiers():
 def test_refusal(kwargs, code):
     x = risk(**kwargs)
     assert not x.ok and x.lp is None and x.status == "未知" and x.reason_code == code
+
+
+def test_exact_precision_and_stale_fee():
+    p = replace(P, extra=D("0.000000000000000001"))
+    plan = required_margin(
+        p, T, R, replace(FEE, rate=D(0)), D(38000), "stress", now=NOW
+    )
+    assert plan.resultant_lp < D(38000) and plan.one_step_less_met is False
+    assert plan.added == D("1390.00")
+    assert not risk(f=replace(FEE, observed_at=NOW + 60)).ok
+    assert (
+        required_margin(P, T, R, FEE, D("0.1"), "target", now=NOW).reason_code
+        == "ERR_NO_SOLUTION"
+    )
+
+
+@pytest.mark.parametrize(
+    "broken",
+    [
+        replace(R, spec=replace(SPEC, max_price=D("NaN"))),
+        replace(R, tiers=(replace(A, mmr=D("Infinity")),)),
+        replace(R, tiers=(replace(A, imr=D("NaN")),)),
+        replace(R, tiers=(replace(A, deduction=D("NaN")),)),
+        replace(R, retrieved_at=NOW - 901, expires_at=NOW + 999),
+    ],
+)
+def test_unreliable_rules(broken):
+    assert not risk(r=broken).ok
+    assert not required_margin(P, T, broken, FEE, D(38000), "target", now=NOW).ok

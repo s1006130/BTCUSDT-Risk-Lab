@@ -147,7 +147,8 @@ def instrument(row):
         num(lev["leverageStep"]),
     )
     if (
-        not spec.base
+        not isinstance(spec.base, str)
+        or not spec.base
         or spec.max_price < spec.min_price
         or spec.min_leverage > spec.max_leverage
     ):
@@ -158,6 +159,8 @@ def instrument(row):
 def ticker(row, stamp, now):
     next_at = row.get("nextFundingTime")
     funding = row.get("fundingRate")
+    if next_at and not stamp - 60 <= int(next_at) / 1000 <= stamp + 86400:
+        raise ValueError
     return TickerSnapshot(
         row["symbol"],
         num(row["markPrice"]),
