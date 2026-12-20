@@ -93,7 +93,7 @@ def bounded(n, zero=False):
         and n.is_finite()
         and (n >= 0 if zero else n > 0)
         and n <= MAX
-        and n.as_tuple().exponent >= -18
+        and int(n.as_tuple().exponent) >= -18
     )
 
 
