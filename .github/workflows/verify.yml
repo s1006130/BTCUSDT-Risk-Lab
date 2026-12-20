@@ -1,0 +1,37 @@
+name: Verify Risk Lab
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 127.0.0.1:5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements-dev.txt -c requirements.lock
+      - run: python -m pip check
+      - run: ruff check . && ruff format --check .
+      - run: mypy src/auth.py src/domain.py src/market.py src/persistence.py src/records.py src/tracking.py
+      - name: Scan versioned files
+        run: python -m scripts.scan
+      - name: Migrate disposable PostgreSQL
+        run: |
+          psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -f migrations/001_init.sql
+          psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -c "CREATE ROLE lab_ci LOGIN IN ROLE risk_lab_app"
+      - run: python -m pytest -q
+        env:
+          LAB_TEST_DSN: host=127.0.0.1 dbname=postgres user=lab_ci
