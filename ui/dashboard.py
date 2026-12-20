@@ -26,7 +26,7 @@ def chart(s, kind, period, t, show_mark, lp=None):
         st.warning("歷史 K 線暫不可用　" + k.error)
         return
     x = [datetime.fromtimestamp(a, zone()).replace(tzinfo=None) for a in k.data]
-    o, h, low, c = zip(*k.data.values())
+    o, h, low, c = zip(*k.data.values(), strict=True)
     fig = go.Figure(
         go.Candlestick(
             x=x,

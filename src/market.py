@@ -132,7 +132,7 @@ def instrument(row):
         or row.get("isPreListing")
     ):
         return None
-    p, q, l = row["priceFilter"], row["lotSizeFilter"], row["leverageFilter"]
+    p, q, lev = row["priceFilter"], row["lotSizeFilter"], row["leverageFilter"]
     spec = InstrumentSpec(
         s,
         row["baseCoin"],
@@ -142,9 +142,9 @@ def instrument(row):
         num(q["qtyStep"]),
         num(q["minOrderQty"]),
         num(q["minNotionalValue"]),
-        num(l["minLeverage"]),
-        num(l["maxLeverage"]),
-        num(l["leverageStep"]),
+        num(lev["minLeverage"]),
+        num(lev["maxLeverage"]),
+        num(lev["leverageStep"]),
     )
     if (
         not spec.base
